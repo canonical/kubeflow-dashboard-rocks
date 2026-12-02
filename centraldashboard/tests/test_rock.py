@@ -40,6 +40,12 @@ def test_rock(rock_test_env):
     rock_version = check_rock.get_version()
     LOCAL_ROCK_IMAGE = f"{rock_image}:{rock_version}"
 
+    for executable in ("/usr/bin/node", "/usr/bin/npm"):
+        subprocess.run(
+            ["docker", "run", "--rm", LOCAL_ROCK_IMAGE, "exec", executable, "--version"],
+            check=True,
+        )
+
     # create rock filesystem
     subprocess.run(
         [

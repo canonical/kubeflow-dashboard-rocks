@@ -1,12 +1,12 @@
-# Dockerfile https://github.com/kubeflow/dashboard/blob/v2.0.0-rc.0/components/centraldashboard/Dockerfile
+# Dockerfile https://github.com/kubeflow/dashboard/blob/v2.0.1/components/centraldashboard/Dockerfile
 name: centraldashboard
 summary: Kubeflow Landing Page
 description: |
   This component serves as the landing page and central dashboard for Kubeflow deployments.
   It provides a jump-off point to all other facets of the platform.
-version: "2.0.0-rc.0"
+version: "2.0.1"
 license: Apache-2.0
-base: ubuntu@22.04
+base: ubuntu@26.04
 platforms:
   amd64:
 run-user: _daemon_
@@ -33,12 +33,9 @@ parts:
     source: https://github.com/kubeflow/dashboard
     source-subdir: components/centraldashboard
     source-type: git
-    source-tag: v2.0.0-rc.0
-    build-snaps:
-      - node/16/stable
+    source-tag: v2.0.1
     build-packages:
       - bash
-      - chromium-browser
       - libnss3
       - libfreetype-dev
       - libharfbuzz-dev
@@ -46,15 +43,16 @@ parts:
       - libstdc++6
       - nodejs
       - npm
-    build-environment:
-      - CHROME_BIN: "/usr/bin/chromium-browser"
-      - PUPPETEER_SKIP_CHROMIUM_DOWNLOAD: "true"
-      - BUILD_VERSION: "v2.0.0"
     stage-packages:
       - nodejs
       - npm
+    build-environment:
+      - PUPPETEER_SKIP_CHROMIUM_DOWNLOAD: "true"
+      - BUILD_VERSION: "v2.0.1"
     override-build: |
-      set -xe
+      set -xeuo pipefail
+      node --version
+      npm --version
       cd ${CRAFT_PART_SRC}/components/centraldashboard/
 
       # Revert due to https://github.com/canonical/bundle-kubeflow/issues/1259
@@ -69,8 +67,8 @@ parts:
       # will be built w/o flags for other architectures for simplicity.
       # Please refer to the upstream Dockerfile if that condition changes and different
       # architectures need to be supported.
-      npm ci && \
-      npm run build && \
+      npm ci
+      npm run build
       npm prune --production
 
       # install build artifacts
